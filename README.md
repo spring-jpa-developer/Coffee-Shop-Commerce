@@ -58,7 +58,6 @@ Spring Boot      Spring Boot
     └─────────────────┘
 ```
 
-> 다수 서버 환경에서 스케줄러 중복 실행 방지를 위해 **ShedLock**을 적용했습니다.  
 > 민감 정보는 **AWS SSM Parameter Store (SecureString)** 로 중앙 관리합니다.
 
 <br>
@@ -95,7 +94,7 @@ Spring Boot      Spring Boot
 #### 포인트 충전/차감 — 비관적 락 (PESSIMISTIC_WRITE)
 
 포인트는 금융 데이터와 동일한 성격입니다. 충돌 발생 시 재시도를 허용하면 사용자 경험이 나빠지고 복잡한 재시도 로직이 필요합니다.  
-`SELECT ... FOR UPDATE`로 트랜잭션 시작 시점에 락을 획득하여 충돌 자체를 차단했습니다.
+`SELECT ... FOR UPDATE`로 락을 획득하여 충돌 자체를 차단했습니다.
 
 ```
 User 조회 (FOR UPDATE) → 포인트 변경 → 커밋 → 락 해제
@@ -192,7 +191,7 @@ Redis ZSET의 `ZINCRBY`는 O(log N)으로 점수를 증가시키고, `ZUNIONSTOR
 |---|---|
 | 일별 ZSET | `popular:menu:daily:{yyyyMMdd}` — 당일 메뉴별 주문 수량 누적 |
 | 7일 슬라이딩 윈도우 | `ZUNIONSTORE`로 7개 키 합산 → Top3 추출 |
-| Write-back | 1시간 주기로 DB에 스냅샷 저장 (ShedLock으로 중복 실행 방지) |
+| Write-back | 1시간 주기로 DB에 스냅샷 저장 |
 | Fallback | Redis 장애 시 PopularMenus 테이블에서 최신 스냅샷 반환 |
 | Warm-up | 앱 재시작 시 DB 스냅샷으로 Redis 자동 복원 |
 
